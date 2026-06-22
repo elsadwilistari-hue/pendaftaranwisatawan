@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Wisatawan</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    padding:20px;
+}
+
+.container{
+    max-width:800px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h2{
+    text-align:center;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    box-sizing:border-box;
+}
+
+button{
+    background:#0d6efd;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+button:hover{
+    background:#0b5ed7;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table, th, td{
+    border:1px solid #ddd;
+}
+
+th{
+    background:#0d6efd;
+    color:white;
+}
+
+th, td{
+    padding:10px;
+    text-align:left;
+}
+
+.judul-tabel{
+    margin-top:30px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h2>FORM DATA WISATAWAN</h2>
+
+    <label>ID Wisatawan</label>
+    <input type="text" id="id_wisatawan" placeholder="Contoh: W001">
+
+    <label>Nama Wisatawan</label>
+    <input type="text" id="nama_wisatawan" placeholder="Masukkan Nama">
+
+    <button id="btnSimpan">Simpan Data</button>
+
+    <h3 class="judul-tabel">Daftar Wisatawan</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>ID Wisatawan</th>
+                <th>Nama Wisatawan</th>
+            </tr>
+        </thead>
+        <tbody id="tabelWisatawan">
+            <tr>
+                <td colspan="3" align="center">
+                    Belum ada data
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    onSnapshot,
+    query,
+    orderBy
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyD32em7HQ5QTNBv5rF3ApdWGSMh5rhjjNw",
+    authDomain: "elsa2026-ab957.firebaseapp.com",
+    projectId: "elsa2026-ab957",
+    storageBucket: "elsa2026-ab957.firebasestorage.app",
+    messagingSenderId: "324206499870",
+    appId: "1:324206499870:web:f8bcd034abe9c49f68f60f"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const btnSimpan = document.getElementById("btnSimpan");
+
+btnSimpan.addEventListener("click", async () => {
+
+    const id_wisatawan =
+        document.getElementById("id_wisatawan").value.trim();
+
+    const nama_wisatawan =
+        document.getElementById("nama_wisatawan").value.trim();
+
+    if (!id_wisatawan || !nama_wisatawan) {
+        alert("Semua data harus diisi!");
+        return;
+    }
+
+    try {
+
+        await addDoc(collection(db, "wisatawan"), {
+            id_wisatawan,
+            nama_wisatawan
+        });
+
+        alert("Data berhasil disimpan");
+
+        document.getElementById("id_wisatawan").value = "";
+        document.getElementById("nama_wisatawan").value = "";
+
+    } catch(error) {
+
+        console.error(error);
+        alert("Gagal menyimpan data");
+
+    }
+
+});
+
+const tbody = document.getElementById("tabelWisatawan");
+
+const q = query(
+    collection(db, "wisatawan")
+);
+
+onSnapshot(q, (snapshot) => {
+
+    tbody.innerHTML = "";
+
+    if(snapshot.empty){
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="3" align="center">
+                    Belum ada data
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    let no = 1;
+
+    snapshot.forEach((doc) => {
+
+        const data = doc.data();
+
+        tbody.innerHTML += `
+            <tr>
+                <td>${no++}</td>
+                <td>${data.id_wisatawan}</td>
+                <td>${data.nama_wisatawan}</td>
+            </tr>
+        `;
+    });
+
+});
+
+</script>
+
+</body>
+</html>
